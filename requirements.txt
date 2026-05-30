@@ -1,0 +1,18 @@
+# Utilities
+numpy
+pandas
+
+# Face recognition
+scikit-learn
+dlib-bin
+git+https://github.com/ageitgey/face_recognition_models
+setuptools<70.0.0
+
+# Database
+supabase
+bcrypt
+
+segno # QR code image genrator
+pillow # can import image in python
+
+streamlit # forntend
