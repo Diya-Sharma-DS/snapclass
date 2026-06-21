@@ -1,0 +1,797 @@
+import streamlit as st
+
+# ── Page config ──────────────────────────────────────────────────────────────
+st.set_page_config(
+    page_title="AttendAI",
+    page_icon="Ω",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+# ── Global CSS ────────────────────────────────────────────────────────────────
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap');
+
+/* ── Reset & base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, [data-testid="stAppViewContainer"], [data-testid="stApp"] {
+    background-color: #0f0e0c !important;
+    color: #e8e0cc !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+}
+
+[data-testid="stAppViewContainer"] > .main > div {
+    padding: 0 !important;
+    max-width: 100% !important;
+}
+
+/* Hide streamlit chrome */
+#MainMenu, footer, header, [data-testid="stToolbar"],
+[data-testid="stDecoration"], [data-testid="stStatusWidget"] {
+    display: none !important;
+}
+
+/* ── Stars background ── */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+        radial-gradient(1px 1px at 10% 15%, rgba(212,175,100,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 85% 10%, rgba(212,175,100,0.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 40% 80%, rgba(212,175,100,0.25) 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 50%, rgba(212,175,100,0.2) 0%, transparent 100%),
+        radial-gradient(1px 1px at 20% 60%, rgba(212,175,100,0.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 95% 75%, rgba(212,175,100,0.2) 0%, transparent 100%),
+        radial-gradient(1px 1px at 55% 30%, rgba(212,175,100,0.35) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ── Navbar ── */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem 3rem;
+    border-bottom: 1px solid rgba(212,175,100,0.15);
+    position: sticky;
+    top: 0;
+    background: rgba(15,14,12,0.95);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+}
+.navbar-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    color: #d4af64;
+    letter-spacing: 0.08em;
+}
+.navbar-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+}
+.navbar-links a {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #e8e0cc;
+    text-decoration: none;
+    opacity: 0.75;
+    transition: opacity 0.2s;
+}
+.navbar-links a:hover { opacity: 1; color: #d4af64; }
+
+/* ── Hero ── */
+.hero {
+    min-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+}
+.hero-omega {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    color: #d4af64;
+    margin-bottom: 1.5rem;
+}
+.hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: #e8e0cc;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+}
+.hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #d4af64;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.hero-subtitle::before, .hero-subtitle::after {
+    content: '';
+    display: block;
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #d4af64, transparent);
+}
+.hero-desc {
+    font-style: italic;
+    font-size: 1.25rem;
+    color: rgba(232,224,204,0.7);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+}
+.hero-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #d4af64;
+    opacity: 0.7;
+    margin-top: 3rem;
+}
+
+/* ── Portal cards ── */
+.portal-row {
+    display: flex;
+    gap: 2.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.portal-card {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(212,175,100,0.2);
+    border-radius: 2px;
+    padding: 3rem 2.5rem;
+    width: 280px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+.portal-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(212,175,100,0.05) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.portal-card:hover { border-color: rgba(212,175,100,0.5); transform: translateY(-3px); }
+.portal-card:hover::before { opacity: 1; }
+.portal-card-icon { font-size: 2.5rem; margin-bottom: 1.2rem; }
+.portal-card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: #e8e0cc;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+}
+.portal-card-sub {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #d4af64;
+    opacity: 0.7;
+    margin-bottom: 1.8rem;
+}
+.portal-card-desc {
+    font-style: italic;
+    font-size: 0.95rem;
+    color: rgba(232,224,204,0.55);
+    line-height: 1.6;
+    margin-bottom: 2rem;
+}
+.portal-btn {
+    display: inline-block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #d4af64;
+    border: 1px solid rgba(212,175,100,0.4);
+    padding: 0.6rem 1.6rem;
+    text-decoration: none;
+    transition: all 0.25s;
+}
+.portal-btn:hover { background: rgba(212,175,100,0.08); border-color: #d4af64; }
+
+/* ── Section ── */
+.section {
+    padding: 5rem 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+.section-eyebrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #d4af64;
+    margin-bottom: 1rem;
+    opacity: 0.8;
+}
+.section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 300;
+    color: #e8e0cc;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+}
+.divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(212,175,100,0.3), transparent);
+    margin: 4rem 0;
+}
+
+/* ── Method cards (how it works) ── */
+.method-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2rem;
+}
+.method-card {
+    border-left: 1px solid rgba(212,175,100,0.25);
+    padding: 1.5rem 1.5rem 1.5rem 2rem;
+}
+.method-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: #d4af64;
+    margin-bottom: 0.8rem;
+    opacity: 0.6;
+}
+.method-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: #e8e0cc;
+    margin-bottom: 0.6rem;
+}
+.method-desc {
+    font-style: italic;
+    font-size: 0.9rem;
+    color: rgba(232,224,204,0.55);
+    line-height: 1.7;
+}
+
+/* ── Page header (inner pages) ── */
+.page-header {
+    padding: 5rem 3rem 3rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(212,175,100,0.12);
+}
+.page-header-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #e8e0cc;
+}
+.page-header-sub {
+    font-style: italic;
+    color: rgba(232,224,204,0.55);
+    margin-top: 0.8rem;
+    font-size: 1rem;
+}
+
+/* ── Upload / action areas ── */
+.upload-area {
+    border: 1px dashed rgba(212,175,100,0.3);
+    border-radius: 2px;
+    padding: 3.5rem 2rem;
+    text-align: center;
+    background: rgba(212,175,100,0.02);
+    margin: 2rem 0;
+    transition: border-color 0.3s;
+}
+.upload-area:hover { border-color: rgba(212,175,100,0.55); }
+.upload-icon { font-size: 2rem; margin-bottom: 1rem; }
+.upload-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: rgba(232,224,204,0.7);
+    letter-spacing: 0.08em;
+}
+
+/* ── Streamlit button override ── */
+.stButton > button {
+    background: transparent !important;
+    border: 1px solid rgba(212,175,100,0.4) !important;
+    color: #d4af64 !important;
+    font-family: 'Cormorant Garamond', serif !important;
+    font-size: 0.78rem !important;
+    letter-spacing: 0.2em !important;
+    text-transform: uppercase !important;
+    padding: 0.65rem 2rem !important;
+    border-radius: 0 !important;
+    transition: all 0.25s !important;
+}
+.stButton > button:hover {
+    background: rgba(212,175,100,0.08) !important;
+    border-color: #d4af64 !important;
+    color: #e8e0cc !important;
+}
+
+/* ── Streamlit inputs ── */
+.stTextInput > div > div > input,
+.stSelectbox > div > div,
+.stTextArea > div > textarea {
+    background: rgba(255,255,255,0.03) !important;
+    border: 1px solid rgba(212,175,100,0.25) !important;
+    border-radius: 0 !important;
+    color: #e8e0cc !important;
+    font-family: 'EB Garamond', serif !important;
+}
+.stTextInput label, .stSelectbox label, .stTextArea label {
+    font-family: 'Cormorant Garamond', serif !important;
+    font-size: 0.75rem !important;
+    letter-spacing: 0.2em !important;
+    text-transform: uppercase !important;
+    color: #d4af64 !important;
+    opacity: 0.8 !important;
+}
+
+/* ── File uploader ── */
+[data-testid="stFileUploader"] {
+    background: rgba(212,175,100,0.02) !important;
+    border: 1px dashed rgba(212,175,100,0.3) !important;
+    border-radius: 0 !important;
+}
+[data-testid="stFileUploader"] label {
+    font-family: 'Cormorant Garamond', serif !important;
+    color: rgba(232,224,204,0.7) !important;
+}
+[data-testid="stFileUploaderDropzoneInstructions"] {
+    color: rgba(232,224,204,0.5) !important;
+}
+
+/* ── Tables / dataframes ── */
+[data-testid="stDataFrame"] {
+    border: 1px solid rgba(212,175,100,0.15) !important;
+}
+
+/* ── Success / info / warning ── */
+.stSuccess { background: rgba(212,175,100,0.08) !important; border-left: 2px solid #d4af64 !important; border-radius: 0 !important; }
+.stInfo { background: rgba(232,224,204,0.04) !important; border-left: 2px solid rgba(232,224,204,0.3) !important; border-radius: 0 !important; }
+
+/* ── Tabs ── */
+[data-testid="stTabs"] [data-baseweb="tab-list"] {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(212,175,100,0.15) !important;
+    gap: 2rem !important;
+}
+[data-testid="stTabs"] [data-baseweb="tab"] {
+    font-family: 'Cormorant Garamond', serif !important;
+    font-size: 0.78rem !important;
+    letter-spacing: 0.2em !important;
+    text-transform: uppercase !important;
+    color: rgba(232,224,204,0.5) !important;
+    background: transparent !important;
+    border: none !important;
+}
+[data-testid="stTabs"] [aria-selected="true"] {
+    color: #d4af64 !important;
+    border-bottom: 1px solid #d4af64 !important;
+}
+
+/* ── Sidebar ── */
+[data-testid="stSidebar"] {
+    background: #0a0908 !important;
+    border-right: 1px solid rgba(212,175,100,0.12) !important;
+}
+
+/* ── Attendance result rows ── */
+.attend-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid rgba(212,175,100,0.08);
+    font-family: 'EB Garamond', serif;
+    font-size: 1rem;
+}
+.attend-row:last-child { border-bottom: none; }
+.attend-name { color: #e8e0cc; }
+.attend-present {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #d4af64;
+    background: rgba(212,175,100,0.08);
+    padding: 0.25rem 0.8rem;
+    border: 1px solid rgba(212,175,100,0.25);
+}
+.attend-absent {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(232,224,204,0.35);
+    background: rgba(255,255,255,0.02);
+    padding: 0.25rem 0.8rem;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+/* Stats row */
+.stats-row {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 2.5rem 0;
+}
+.stat-block { text-align: center; }
+.stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    font-weight: 300;
+    color: #d4af64;
+    line-height: 1;
+}
+.stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(232,224,204,0.45);
+    margin-top: 0.4rem;
+}
+</style>
+""", unsafe_allow_html=True)
+
+# ── Session state ────────────────────────────────────────────────────────────
+if "page" not in st.session_state:
+    st.session_state.page = "home"
+if "role" not in st.session_state:
+    st.session_state.role = None
+
+# ── Navigation helper ─────────────────────────────────────────────────────────
+def nav(page, role=None):
+    st.session_state.page = page
+    if role:
+        st.session_state.role = role
+    st.rerun()
+
+# ── Navbar ────────────────────────────────────────────────────────────────────
+def render_navbar():
+    st.markdown("""
+    <div class="navbar">
+        <div class="navbar-logo">Ω &nbsp; AttendAI</div>
+        <ul class="navbar-links">
+            <li><a href="#">About</a></li>
+            <li><a href="#">Sessions</a></li>
+            <li><a href="#">Reports</a></li>
+            <li><a href="#">Contact</a></li>
+        </ul>
+    </div>
+    """, unsafe_allow_html=True)
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# HOME PAGE
+# ═══════════════════════════════════════════════════════════════════════════════
+def page_home():
+    render_navbar()
+
+    st.markdown("""
+    <div class="hero">
+        <div class="hero-omega">Ω</div>
+        <div class="hero-title">Attend&nbsp;AI</div>
+        <div class="hero-subtitle">
+            Photo Attendance &nbsp;·&nbsp; Voice Roll Call &nbsp;·&nbsp; Instant Reports
+        </div>
+        <p class="hero-desc">
+            Attendance taken in seconds — a group photograph or a roll call recording
+            is all it takes. Built for classrooms that move quickly.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # Portal chooser
+    col1, col2, col3 = st.columns([1, 3, 1])
+    with col2:
+        c1, c2 = st.columns(2)
+        with c1:
+            st.markdown("""
+            <div class="portal-card">
+                <div class="portal-card-icon">🎓</div>
+                <div class="portal-card-title">Student</div>
+                <div class="portal-card-sub">Portal</div>
+                <div class="portal-card-desc">View your attendance record,<br>track your history.</div>
+            </div>
+            """, unsafe_allow_html=True)
+            if st.button("Enter Student Portal ↗", key="btn_student"):
+                st.session_state['login_type'] = 'student'
+                st.rerun()
+
+        with c2:
+            st.markdown("""
+            <div class="portal-card">
+                <div class="portal-card-icon">📋</div>
+                <div class="portal-card-title">Teacher</div>
+                <div class="portal-card-sub">Portal</div>
+                <div class="portal-card-desc">Take attendance, manage<br>classes and export reports.</div>
+            </div>
+            """, unsafe_allow_html=True)
+            st.session_state['login_type'] = 'teacher'
+            st.rerun()
+
+    st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+
+    # How it works
+    st.markdown("""
+    <div class="section">
+        <div class="section-eyebrow">Method</div>
+        <div class="section-title">How It Works</div>
+        <div class="method-grid">
+            <div class="method-card">
+                <div class="method-num">01</div>
+                <div class="method-name">Group Photo</div>
+                <div class="method-desc">Upload a classroom photo. AI identifies every registered face and marks attendance automatically.</div>
+            </div>
+            <div class="method-card">
+                <div class="method-num">02</div>
+                <div class="method-name">Voice Roll Call</div>
+                <div class="method-desc">Record names being called aloud. The model transcribes and maps each response to the register.</div>
+            </div>
+            <div class="method-card">
+                <div class="method-num">03</div>
+                <div class="method-name">Instant Report</div>
+                <div class="method-desc">Download a signed attendance sheet or push results directly to your institution's system.</div>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown('<p class="hero-tagline" style="text-align:center;padding-bottom:3rem;">Make haste, slowly.</p>', unsafe_allow_html=True)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TEACHER PAGE
+# ═══════════════════════════════════════════════════════════════════════════════
+def page_teacher():
+    render_navbar()
+
+    st.markdown("""
+    <div class="page-header">
+        <div class="section-eyebrow">Portal</div>
+        <div class="page-header-title">Teacher</div>
+        <p class="page-header-sub">Take attendance via photo or voice — review, edit, and export.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown('<div style="height:2rem;"></div>', unsafe_allow_html=True)
+
+    col_back, _ = st.columns([1, 8])
+    with col_back:
+        if st.button("← Home"):
+            nav("home")
+
+    st.markdown('<div class="section" style="padding-top:2rem;">', unsafe_allow_html=True)
+
+    tab1, tab2, tab3 = st.tabs(["Photo Attendance", "Voice Roll Call", "Records & Export"])
+
+    # ── Tab 1: Photo ──────────────────────────────────────────────────────────
+    with tab1:
+        st.markdown('<div style="height:1.5rem;"></div>', unsafe_allow_html=True)
+
+        col_a, col_b = st.columns(2)
+        with col_a:
+            st.markdown('<p style="font-family:\'Cormorant Garamond\',serif;font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:#d4af64;opacity:0.8;margin-bottom:0.4rem;">Class Name</p>', unsafe_allow_html=True)
+            class_name = st.text_input("", placeholder="e.g. Computer Science — Batch A", label_visibility="collapsed")
+        with col_b:
+            st.markdown('<p style="font-family:\'Cormorant Garamond\',serif;font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:#d4af64;opacity:0.8;margin-bottom:0.4rem;">Date</p>', unsafe_allow_html=True)
+            import datetime
+            selected_date = st.date_input("", value=datetime.date.today(), label_visibility="collapsed")
+
+        st.markdown('<div style="height:1rem;"></div>', unsafe_allow_html=True)
+
+        uploaded_photo = st.file_uploader(
+            "Upload Group Photo — JPG, PNG, HEIC",
+            type=["jpg","jpeg","png","heic","webp"],
+            key="photo_upload"
+        )
+
+        if uploaded_photo:
+            st.image(uploaded_photo, use_container_width=True)
+            st.markdown('<div style="height:1rem;"></div>', unsafe_allow_html=True)
+
+        if st.button("Analyse Photo & Mark Attendance", key="analyse_photo"):
+            if not uploaded_photo:
+                st.warning("Please upload a group photograph first.")
+            else:
+                with st.spinner(""):
+                    import time; time.sleep(1.8)
+                st.markdown("""
+                <div style="margin-top:2rem;">
+                    <div class="stats-row">
+                        <div class="stat-block"><div class="stat-num">28</div><div class="stat-label">Identified</div></div>
+                        <div class="stat-block"><div class="stat-num">30</div><div class="stat-label">Enrolled</div></div>
+                        <div class="stat-block"><div class="stat-num">93%</div><div class="stat-label">Attendance</div></div>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+
+                st.markdown('<div class="section-eyebrow" style="margin-top:1.5rem;">Results</div>', unsafe_allow_html=True)
+
+                sample_students = [
+                    ("Aarav Mehta", True), ("Priya Sharma", True), ("Rohan Gupta", False),
+                    ("Ananya Patel", True), ("Vikram Singh", True), ("Sneha Joshi", True),
+                    ("Arjun Nair", False), ("Kavya Reddy", True),
+                ]
+                for name, present in sample_students:
+                    badge = f'<span class="attend-present">Present</span>' if present else f'<span class="attend-absent">Absent</span>'
+                    st.markdown(f'<div class="attend-row"><span class="attend-name">{name}</span>{badge}</div>', unsafe_allow_html=True)
+
+                st.markdown('<div style="height:1.5rem;"></div>', unsafe_allow_html=True)
+                if st.button("Export Attendance Sheet ↓", key="export_photo"):
+                    st.success("Attendance sheet ready for download.")
+
+    # ── Tab 2: Voice ──────────────────────────────────────────────────────────
+    with tab2:
+        st.markdown('<div style="height:1.5rem;"></div>', unsafe_allow_html=True)
+
+        col_a, col_b = st.columns(2)
+        with col_a:
+            class_name_v = st.text_input("Class Name", placeholder="e.g. Mathematics — Year 3", key="class_voice")
+        with col_b:
+            date_v = st.date_input("Date", key="date_voice")
+
+        st.markdown('<div style="height:1rem;"></div>', unsafe_allow_html=True)
+
+        uploaded_audio = st.file_uploader(
+            "Upload Roll Call Recording — MP3, WAV, M4A",
+            type=["mp3","wav","m4a","ogg"],
+            key="audio_upload"
+        )
+
+        if uploaded_audio:
+            st.audio(uploaded_audio)
+            st.markdown('<div style="height:0.5rem;"></div>', unsafe_allow_html=True)
+
+        if st.button("Transcribe & Mark Attendance", key="analyse_voice"):
+            if not uploaded_audio:
+                st.warning("Please upload a roll call recording first.")
+            else:
+                with st.spinner(""):
+                    import time; time.sleep(1.5)
+
+                st.markdown("""
+                <div style="margin-top:2rem;background:rgba(212,175,100,0.03);border:1px solid rgba(212,175,100,0.15);padding:1.5rem;">
+                    <div class="section-eyebrow" style="margin-bottom:0.8rem;">Transcript</div>
+                    <p style="font-style:italic;color:rgba(232,224,204,0.6);line-height:1.8;font-size:0.95rem;">
+                        "...Aarav Mehta — <em>here</em>... Priya Sharma — <em>present</em>... Rohan Gupta — <em>no response</em>... Ananya Patel — <em>here</em>..."
+                    </p>
+                </div>
+                """, unsafe_allow_html=True)
+
+                st.markdown('<div class="section-eyebrow" style="margin-top:2rem;">Results</div>', unsafe_allow_html=True)
+                sample_voice = [
+                    ("Aarav Mehta", True), ("Priya Sharma", True), ("Rohan Gupta", False), ("Ananya Patel", True),
+                ]
+                for name, present in sample_voice:
+                    badge = f'<span class="attend-present">Present</span>' if present else f'<span class="attend-absent">Absent</span>'
+                    st.markdown(f'<div class="attend-row"><span class="attend-name">{name}</span>{badge}</div>', unsafe_allow_html=True)
+
+    # ── Tab 3: Records ────────────────────────────────────────────────────────
+    with tab3:
+        st.markdown('<div style="height:1.5rem;"></div>', unsafe_allow_html=True)
+
+        import pandas as pd
+        df = pd.DataFrame({
+            "Date": ["2025-06-10","2025-06-11","2025-06-12","2025-06-13"],
+            "Class": ["CS — Batch A","CS — Batch A","Maths — Year 3","CS — Batch A"],
+            "Method": ["Photo","Photo","Voice","Photo"],
+            "Present": [28, 27, 22, 29],
+            "Absent": [2, 3, 3, 1],
+            "Attendance %": ["93%","90%","88%","97%"],
+        })
+        st.dataframe(df, use_container_width=True, hide_index=True)
+
+        st.markdown('<div style="height:1rem;"></div>', unsafe_allow_html=True)
+
+        col1, col2 = st.columns(2)
+        with col1:
+            if st.button("Export as CSV ↓"):
+                st.success("CSV exported.")
+        with col2:
+            if st.button("Export as PDF ↓"):
+                st.success("PDF exported.")
+
+    st.markdown('</div>', unsafe_allow_html=True)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# STUDENT PAGE
+# ═══════════════════════════════════════════════════════════════════════════════
+def page_student():
+    render_navbar()
+
+    st.markdown("""
+    <div class="page-header">
+        <div class="section-eyebrow">Portal</div>
+        <div class="page-header-title">Student</div>
+        <p class="page-header-sub">Your attendance record — clear, honest, always current.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown('<div style="height:2rem;"></div>', unsafe_allow_html=True)
+
+    col_back, _ = st.columns([1, 8])
+    with col_back:
+        if st.button("← Home"):
+            nav("home")
+
+    st.markdown('<div class="section" style="padding-top:2rem;">', unsafe_allow_html=True)
+
+    col_a, col_b = st.columns(2)
+    with col_a:
+        student_id = st.text_input("Student ID", placeholder="e.g. CS2024-001")
+    with col_b:
+        student_name = st.text_input("Full Name", placeholder="e.g. Aarav Mehta")
+
+    if st.button("View My Attendance", key="view_student"):
+        if not student_id and not student_name:
+            st.warning("Please enter your student ID or name.")
+        else:
+            st.markdown("""
+            <div class="stats-row" style="margin:2.5rem 0;">
+                <div class="stat-block"><div class="stat-num">42</div><div class="stat-label">Classes Held</div></div>
+                <div class="stat-block"><div class="stat-num">38</div><div class="stat-label">Present</div></div>
+                <div class="stat-block"><div class="stat-num">90%</div><div class="stat-label">Attendance</div></div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            import pandas as pd
+            df = pd.DataFrame({
+                "Date": ["2025-06-10","2025-06-11","2025-06-12","2025-06-13"],
+                "Subject": ["Computer Science","Computer Science","Mathematics","Computer Science"],
+                "Status": ["Present","Present","Absent","Present"],
+            })
+            st.dataframe(df, use_container_width=True, hide_index=True)
+
+            st.markdown('<div style="height:1rem;"></div>', unsafe_allow_html=True)
+            if st.button("Download Attendance Report ↓"):
+                st.success("Your attendance report is ready.")
+
+    st.markdown('</div>', unsafe_allow_html=True)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ROUTER
+# ═══════════════════════════════════════════════════════════════════════════════
+from src.screens.teacher_screen import teacher_screen
+from src.screens.student_screen import student_screen
+
+match st.session_state.get('login_type'):
+    case 'teacher':
+        teacher_screen()
+    case 'student':
+        student_screen()
+    case None:
+        page_home()
