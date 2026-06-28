@@ -16,3 +16,7 @@ segno # QR code image genrator
 pillow # can import image in python
 
 streamlit # forntend
+
+#voice recognition library
+librosa
+resemblyzer

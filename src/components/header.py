@@ -2,11 +2,19 @@ import streamlit as st
 
 def header_home():
     
-    logo_url = "https://i.ibb.co/gMJ0Mc3s/Gemini-Generated-Image-bbalpabbalpabbal.png"  
     st.markdown(f"""
-        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:30px, margin-top:10px">
-            <img src="{logo_url}" style="height: 100px; margin-bottom: 10px;" />  
-            <h1 style="color: #E0E3FF; margin-top: 0;">SNAP CLASS</h1>
+        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:10px; margin-top:10px; position:relative; z-index:1;">
+            <h1 style="margin:0;">snap<span style="color:#0F6E56;">class</span></h1>
+            <p style="margin:0; font-size:0.9rem;">attendance, captured in a snap</p>
         </div> 
     """, unsafe_allow_html=True)
+
+
+def header_dashboard():
     
+    st.markdown(f"""
+        <div style="display:flex; flex-direction:column; align-items:flex-start; justify-content:center; position:relative; z-index:1;">
+            <h2 style="margin:0;">snap<span style="color:#0F6E56;">class</span></h2>
+            <p style="margin:0; font-size:0.85rem;">attendance, captured in a snap</p>
+        </div> 
+    """, unsafe_allow_html=True)

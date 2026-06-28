@@ -19,7 +19,7 @@ def home_screen():
             st.rerun()
     with col2:
         st.header("🏫 I'm Teacher")
-        if st.button('Teacher Portal',icon=':material/arrow_outward:', icon_position='right'):
+        if st.button('Teacher Portal',icon=':material/arrow_outward:', icon_position='right', type='secondary'):
             st.session_state['login_type'] = 'teacher'
             st.rerun()
              
