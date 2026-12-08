@@ -1,6 +1,6 @@
 # SnapClass: AI-Powered Attendance System
 
-![Home screen](screenshots/home.png)
+![Home screen](main_page.png)
 
 ## Table of Contents
 
