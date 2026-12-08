@@ -80,54 +80,38 @@ snapclass/
 - Git
 - A Supabase project
 
-### Build and run
-
-1. Clone the repository:
+## Quick Start
 
 ```bash
-git clone https://github.com/<your-username>/<your-repo-name>.git
-cd <your-repo-name>
-```
+# 1. Clone the repository
+git clone https://github.com/<your-username>/snapclass.git
+cd snapclass
 
-2. Create and activate a virtual environment:
-
-```bash
+# 2. Create and activate a virtual environment
 python -m venv venv
+venv\Scripts\activate        # Windows
+source venv/bin/activate     # macOS / Linux
 
-# Windows
-venv\Scripts\activate
-
-# macOS / Linux
-source venv/bin/activate
-```
-
-3. Install the dependencies:
-
-```bash
+# 3. Install dependencies
 pip install -r requirements.txt
 ```
 
-`dlib-bin` provides a prebuilt dlib so you don't need to compile it, and `setuptools<70.0.0` is pinned for compatibility with `face_recognition_models`.
-
-4. Add your Supabase credentials. Create `.streamlit/secrets.toml` (keep it out of Git):
+**4. Add your Supabase credentials** in `.streamlit/secrets.toml`:
 
 ```toml
 SUPABASE_URL = "https://your-project.supabase.co"
 SUPABASE_KEY = "your-supabase-key"
 ```
 
-5. Create the tables the app needs in Supabase (for example teachers, students, classes and attendance).
+**5. Create the required tables** in your Supabase project (teachers, students, classes, attendance).
 
-6. Start the app:
+**6. Run the app** from the project root:
 
 ```bash
 streamlit run app.py
 ```
 
-The app opens at `http://localhost:8501`.
-
-**Important:** The favicon is loaded from a relative path, so run the command from the project root.
-
+Then open `http://localhost:8501`.
 ## Usage
 
 ### For teachers
@@ -176,12 +160,12 @@ Credits
 
 Home screen
 
-![Home screen](screenshots/home.png)
+![Home screen](main_page.png)
 
 Teacher portal
 
-![Teacher portal](screenshots/teacher.png)
+![Teacher portal](teacher_page.png)
 
 Student portal
 
-![Student portal](screenshots/student.png)
+![Student portal](student_page.png)
