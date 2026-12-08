@@ -1,241 +1,187 @@
-# 🍪 Oreo Escape — Cave Adventure Platformer
+# SnapClass: AI-Powered Attendance System
 
-> *Dodge, dig, and dive your way out of the mines.*
+![Home screen](screenshots/home.png)
 
-A 2D side-scrolling platformer written in C++ with SFML. Guide Oreo through four themed mines, collecting diamonds, dodging enemies and hazards, and finding the glowing exit door before you run out of lives.
+## Table of Contents
 
-![C++](https://img.shields.io/badge/C++-14-blue)
-![SFML](https://img.shields.io/badge/SFML-2.x-green)
-![CMake](https://img.shields.io/badge/CMake-Ninja-orange)
-![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey)
+- [Introduction](#introduction)
+- [Features](#features)
+- [System Architecture](#system-architecture)
+- [Installation and Setup](#installation-and-setup)
+- [Usage](#usage)
+- [Technologies Used](#technologies-used)
+- [Acknowledgments](#acknowledgments)
+- [Demo](#demo)
 
-<!-- Add a screenshot of the main menu here -->
-<!-- ![Main Menu](screenshots/main-menu.png) -->
+## Introduction
 
----
+SnapClass is a web app that automates classroom attendance using computer vision and facial recognition. Instead of calling out a roll, a teacher uploads a single class photo and SnapClass detects every face, matches each one against enrolled students and marks attendance instantly.
 
-## 📑 Table of Contents
+The app is built with Python and Streamlit, uses `face_recognition` (dlib) for the recognition itself and stores accounts and records in Supabase. It has two portals, one for teachers and one for students, both reachable from the home screen.
 
-- [Features](#-features)
-- [Levels](#-levels)
-- [Tech Stack](#-tech-stack)
-- [System Architecture](#-system-architecture)
-- [Getting Started](#-getting-started)
-- [Controls & How to Play](#-controls--how-to-play)
-- [Game Demo](#-game-demo)
-- [Roadmap](#-roadmap)
-- [Acknowledgements](#-acknowledgements)
+## Features
 
----
+- **Photo-based group attendance:** Upload one class photo and every recognised student is marked present automatically.
+- **Face recognition:** Face encodings are generated with `face_recognition` and compared against each enrolled student.
+- **Voice recognition:** Speaker embeddings from `resemblyzer` and `librosa` add a second way to verify a student.
+- **Two portals:** Separate Teacher and Student screens, chosen from the home page.
+- **QR-code enrollment:** Teachers generate a QR code and join link for a class, and students are enrolled by opening it (`?join-code=...`).
+- **Secure accounts:** Passwords are hashed with `bcrypt`.
+- **Attendance records:** Results are saved to Supabase and shown as tables.
 
-## ✨ Features
+## System Architecture
 
-- **Four themed levels**: Cave Mine, Ice Mine, Underwater Mine and AI Mine, each with its own layout and movement rules.
-- **Full menu system**: Main menu, Map, Settings, Instructions and Shop pages with an animated background.
-- **Collectibles & HUD**: collect diamonds while a live HUD tracks level, lives, diamonds and score.
-- **Enemies & hazards**:
-  - Patrolling enemies (bats, and swimming fish underwater)
-  - Falling icicle traps (Ice Mine)
-  - Lava platforms (AI Mine)
-  - A chaser enemy that follows your trail (AI Mine)
-- **Hammer & boulder puzzle**: pick up the hammer and smash the boulder to reach the exit.
-- **Game states**: pause, level complete, game over and a win screen after the final level.
-- **Shop**: spend diamonds on a Speed Boost, Extra Life, Shield or the Oreo Outfit cosmetic.
-- **Animated sprites**: frame-based animation for the player and enemies.
+The app is a Streamlit multi-screen application. `app.py` is the entry point and decides which screen to show based on the login type stored in the session.
 
----
+**Core components**
 
-## 🗺️ Levels
+- `app.py`: Sets the page config, tracks `login_type` in session state and routes to the home, teacher or student screen. It also handles the `join-code` query parameter and opens the auto-enroll dialog for logged-in students.
+- `src/screens/home_screen.py`: Landing page with the Student Portal and Teacher Portal buttons.
+- `src/screens/teacher_screen.py`: Teacher dashboard for classes, QR codes and uploading class photos.
+- `src/screens/student_screen.py`: Student dashboard for registration, face and voice enrollment and viewing attendance.
+- `src/components/dialog_auto_enroll.py`: Dialog that enrolls a student into a class from a join code.
 
-| # | Level | Highlights |
-|---|---|---|
-| 1 | **Cave Mine** | Standard platforming with bats, diamonds and a hammer to find |
-| 2 | **Ice Mine** | Slippery ice platforms and falling icicle traps |
-| 3 | **Underwater Mine** | Free-swim movement (no gravity) and swimming enemies |
-| 4 | **AI Mine** | Lava platforms and a chaser that follows your trail |
+**Screen routing**
 
----
-
-## 🧱 Tech Stack
-
-| Layer | Tools |
+| `login_type` | Screen shown |
 |---|---|
-| Language | C++14 |
-| Graphics | SFML 2.x (Graphics module) |
-| Build system | CMake with Ninja |
-| IDE | Visual Studio 2022+ |
-| Version control | Git & GitHub |
+| `None` | Home screen |
+| `teacher` | Teacher screen |
+| `student` | Student screen |
 
----
+**Attendance flow**
 
-## 🏗️ System Architecture
+1. The teacher uploads a class photo.
+2. Faces are detected and converted to encodings with dlib.
+3. Each encoding is compared with the stored encodings of students enrolled in the class.
+4. Matches are marked present and the attendance record is saved to Supabase.
 
-The game logic lives in `main.cpp`, organised into small structs and two main classes.
+**Project structure**
 
 ```
-                    ┌──────────────────────────┐
-                    │          Game            │
-                    │ window · textures · menus│
-                    │ levels · main loop       │
-                    └────────────┬─────────────┘
-                                 │ input / update / draw
-        ┌────────────────────────┼───────────────────────┐
-        ▼                        ▼                       ▼
-┌───────────────┐       ┌────────────────┐      ┌─────────────────┐
-│    Player     │       │  Game States   │      │   Menu Pages    │
-│ move · jump   │       │ MENU · PLAYING │      │ MAIN_MENU · MAP │
-│ collide · hit │       │ PAUSED         │      │ SETTINGS        │
-│ hammer · lives│       │ LEVEL_COMPLETE │      │ INSTRUCTIONS    │
-└───────────────┘       │ GAME_OVER      │      │ SHOP            │
-                        └────────────────┘      └─────────────────┘
+snapclass/
+├── app.py
+├── requirements.txt
+├── assets/
+└── src/
+    ├── screens/
+    │   ├── home_screen.py
+    │   ├── teacher_screen.py
+    │   └── student_screen.py
+    └── components/
+        └── dialog_auto_enroll.py
 ```
 
-### Core components
-
-| Component | Role |
-|---|---|
-| `Game` | Owns the window, textures, menus, levels and the main loop. Handles input, updates and drawing for each game state. |
-| `Player` | Movement, jumping, collisions, animation, lives and the hammer. |
-
-### World objects
-
-| Object | Description |
-|---|---|
-| `Platform` | Collision tile, optionally textured and optionally breakable |
-| `Diamond` | Bobbing collectible |
-| `Enemy` | Patrols left and right, can swim vertically, cycles animation frames |
-| `Icicle` | Falling trap that triggers above the player and respawns |
-| `Chaser` | Follows the player's recorded trail using simplified platformer physics, respawns if it falls |
-| `Hammer` | Pickup needed to complete the level |
-| `LavaPool` / `FallingRock` | Additional hazard types |
-
-### Level loading
-
-Each level builds its own platforms, enemies, pickups and hazards when it is loaded, and sets the player and chaser spawn points. Level 3 switches the player to free-swim movement, and Level 4 enables the chaser.
-
----
-
-## 🚀 Getting Started
+## Installation and Setup
 
 ### Prerequisites
 
-- Windows 10 or 11
-- Visual Studio 2022 or newer with the **Desktop development with C++** workload (including *C++ CMake tools for Windows*)
+- Python 3.10 or newer
 - Git
+- A Supabase project
 
-SFML 2.x is included as a Git submodule in `lib/SFML`, so you don't need to install it separately.
+### Build and run
 
-### 1. Clone the repository (with submodules)
+1. Clone the repository:
 
 ```bash
-git clone --recursive https://github.com/<your-username>/<your-repo-name>.git
+git clone https://github.com/<your-username>/<your-repo-name>.git
 cd <your-repo-name>
 ```
 
-Already cloned without `--recursive`?
+2. Create and activate a virtual environment:
 
 ```bash
-git submodule update --init --recursive
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+
+# macOS / Linux
+source venv/bin/activate
 ```
 
-### 2. Build and run in Visual Studio
-
-1. Choose **File → Open → Folder…** and select the project folder (the one containing `CMakeLists.txt`).
-2. Wait for CMake to finish configuring (look for `CMake generation finished` in the Output window).
-3. Select the **x64 Debug** configuration in the toolbar.
-4. Choose `EscapeOreo.exe` as the startup item.
-5. Press **F5** to build and run.
-
-> **Important:** the game loads images using relative paths such as `tiles/lava.png`, so it must run with the project folder as its working directory.
-
-Add a `launch.vs.json` (right-click `CMakeLists.txt` → *Add Debug Configuration* → *Default*) and set:
-
-```json
-{
-  "version": "0.2.1",
-  "defaults": {},
-  "configurations": [
-    {
-      "type": "default",
-      "project": "CMakeLists.txt",
-      "projectTarget": "EscapeOreo.exe (bin\\EscapeOreo.exe)",
-      "name": "EscapeOreo.exe (bin\\EscapeOreo.exe)",
-      "currentDir": "${workspaceRoot}"
-    }
-  ]
-}
-```
-
-Alternatively, copy the `tiles` folder next to the built `.exe`.
-
-### 3. Build from the command line
-
-Open an **x64 Native Tools Command Prompt for VS**, then:
+3. Install the dependencies:
 
 ```bash
-cmake --preset x64-debug
-cmake --build out/build/x64-debug
-out\build\x64-debug\bin\EscapeOreo.exe
+pip install -r requirements.txt
 ```
 
-> Run the last command from the project root so the `tiles` folder is found.
+`dlib-bin` provides a prebuilt dlib so you don't need to compile it, and `setuptools<70.0.0` is pinned for compatibility with `face_recognition_models`.
 
----
+4. Add your Supabase credentials. Create `.streamlit/secrets.toml` (keep it out of Git):
 
-## 🎮 Controls & How to Play
+```toml
+SUPABASE_URL = "https://your-project.supabase.co"
+SUPABASE_KEY = "your-supabase-key"
+```
 
-### Controls
+5. Create the tables the app needs in Supabase (for example teachers, students, classes and attendance).
 
-| Key | Action |
-|---|---|
-| `←` `→` / `A` `D` | Move left and right |
-| `Space` / `W` / `↑` | Jump |
-| `E` | Use the hammer on the boulder |
-| `Esc` | Pause or resume |
-| `R` | Restart the current level |
-| `Enter` | Continue to the next level, or return to the menu after winning |
+6. Start the app:
 
-### How to play
+```bash
+streamlit run app.py
+```
 
-1. Click **START ADVENTURE** on the main menu.
-2. Collect diamonds and avoid enemies and hazards.
-3. Find the hammer and break the boulder.
-4. Reach the glowing exit door to finish the level.
-5. You have **3 lives**. Lose them all and it's game over.
+The app opens at `http://localhost:8501`.
 
----
+**Important:** The favicon is loaded from a relative path, so run the command from the project root.
 
-## 🖼️ Game Demo
+## Usage
 
-| Main Menu | Gameplay |
-|---|---|
-| ![Main Menu](screenshots/main-menu.png) | ![Gameplay](screenshots/gameplay.png) |
+### For teachers
 
-<!-- Update the image paths above to match your repository -->
+1. Click **Teacher Portal** on the home screen and sign up or log in.
+2. Create a class and share its QR code or join link with students.
+3. Upload a group photo of the class.
+4. Review the attendance that SnapClass marks.
 
----
+### For students
 
-## 🛣️ Roadmap
+1. Click **Student Portal** on the home screen, or open the join link your teacher shared.
+2. Create an account and register your face (and voice).
+3. Once enrolled, you are marked present automatically whenever you appear in a class photo.
+4. View your attendance from your dashboard.
 
-- [ ] Sound effects and background music
-- [ ] Save progress and high scores
-- [ ] More levels and enemy types
-- [ ] Gamepad support
-- [ ] Linux / macOS builds
+### Notes
 
----
+- Use clear, well-lit photos where faces are visible for the best results.
+- Face and voice data are biometric. Get consent from students and follow local privacy rules.
 
-## 🤝 Contributing
+## Technologies Used
 
-Contributions are welcome! Fork the repo, create a feature branch, and open a pull request.
+- **Language:** Python 3.10+
+- **Frontend:** Streamlit
+- **Face recognition:** `face_recognition`, dlib (`dlib-bin`), OpenCV
+- **Voice recognition:** `librosa`, `resemblyzer`
+- **Database:** Supabase
+- **Authentication:** bcrypt
+- **Utilities:** numpy, pandas, scikit-learn, Pillow, segno (QR codes)
+- **Version control:** Git and GitHub
 
-## 📄 License
+## Acknowledgments
 
-Add your license here (e.g. MIT).
+Developed by <your name / team>.
 
-## 🙌 Acknowledgements
+Credits
 
-Developed by **<your name / team>**.
+- [face_recognition](https://github.com/ageitgey/face_recognition) by Adam Geitgey
+- [dlib](http://dlib.net/)
+- [Resemblyzer](https://github.com/resemble-ai/Resemblyzer)
+- [Streamlit](https://streamlit.io/)
+- [Supabase](https://supabase.com/)
 
-- [SFML](https://www.sfml-dev.org/) for the graphics library
-- Art assets: *add your asset credits here*
+## Demo
+
+Home screen
+
+![Home screen](screenshots/home.png)
+
+Teacher portal
+
+![Teacher portal](screenshots/teacher.png)
+
+Student portal
+
+![Student portal](screenshots/student.png)
