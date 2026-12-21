@@ -19,6 +19,11 @@ def index():
         github=GITHUB_URL,
         linkedin=LINKEDIN_URL,
     )
+from flask import send_from_directory
+
+@app.route("/favicon.ico")
+def favicon():
+    return send_from_directory("public/static/img", "favicon-32.png", mimetype="image/png")
 
 
 if __name__ == "__main__":
