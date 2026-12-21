@@ -1,11 +1,12 @@
-from flask import Flask, render_template
+import os
+from flask import Flask, render_template, send_from_directory
 
 app = Flask(__name__, static_folder="public/static", static_url_path="/static")
 
 # ---- Edit these ----
 APP_URL = "https://snapclass-sc.streamlit.app/"
 AUTHOR_NAME = "Diya Sharma"
-GITHUB_URL = "https://github.com/Diya-Sharma-DS/snapclass"
+GITHUB_URL = "https://github.com/Diya2715/snapclass"
 LINKEDIN_URL = "https://www.linkedin.com/in/diyashma/"
 # --------------------
 
@@ -19,11 +20,12 @@ def index():
         github=GITHUB_URL,
         linkedin=LINKEDIN_URL,
     )
-from flask import send_from_directory
+
 
 @app.route("/favicon.ico")
 def favicon():
-    return send_from_directory("public/static/img", "favicon-32.png", mimetype="image/png")
+    img_dir = os.path.join(app.root_path, "public", "static", "img")
+    return send_from_directory(img_dir, "favicon-32.png", mimetype="image/png")
 
 
 if __name__ == "__main__":
