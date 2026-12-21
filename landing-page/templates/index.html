@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnapClass: attendance, captured in a snap</title>
+<meta name="description" content="SnapClass takes attendance with face and voice recognition. One class photo, every student matched.">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/favicon-32.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="blob blob--a"></div><div class="blob blob--b"></div>
+
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a href="#top" class="brand">snap<span>class</span></a>
+    <nav class="nav__links">
+      <a href="#features">Features</a><a href="#demo">Product</a><a href="#how">How it works</a><a href="#tech">Under the hood</a>
+    </nav>
+    <a href="{{ app_url }}" class="btn btn--sm">Get started</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero wrap">
+  <div class="hero__copy">
+    <p class="pill"><i></i> Face + voice attendance</p>
+    <h1>Attendance,<br><em>captured</em> in a snap.</h1>
+    <p class="lead">Point a camera at the room. SnapClass matches every face against your roster and logs who is present. No roll calls, no paperwork.</p>
+    <div class="actions">
+      <a href="{{ app_url }}" class="btn btn--lg">Get started <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="{{ app_url }}" class="btn btn--lg btn--ghost">Log in</a>
+    </div>
+    <p class="note">Student and teacher portals. Runs in your browser.</p>
+  </div>
+
+  <div class="hero__vis" aria-hidden="true">
+    <div class="scan">
+      <span class="c c--tl"></span><span class="c c--tr"></span><span class="c c--bl"></span><span class="c c--br"></span>
+      <div class="scan__grid" id="faces"></div>
+      <div class="scan__line"></div>
+      <div class="scan__bar"><span class="dot"></span><span><b id="cnt">0</b>/6 marked present</span></div>
+    </div>
+    <div class="chip chip--1">🎙️ Voice check-in</div>
+    <div class="chip chip--2">🔗 Join by code</div>
+  </div>
+</section>
+
+<section class="marquee" aria-label="Built with">
+  <div class="marquee__track">
+    <span>Python</span><span>Streamlit</span><span>dlib face embeddings</span><span>Resemblyzer</span><span>scikit-learn</span><span>Supabase</span><span>bcrypt</span><span>QR enrolment</span>
+    <span>Python</span><span>Streamlit</span><span>dlib face embeddings</span><span>Resemblyzer</span><span>scikit-learn</span><span>Supabase</span><span>bcrypt</span><span>QR enrolment</span>
+  </div>
+</section>
+
+<section class="sec wrap" id="features">
+  <p class="eyebrow">What it does</p>
+  <h2>Everything a class needs to be counted.</h2>
+  <div class="bento">
+    <article class="card card--big reveal">
+      <span class="tag">Face recognition</span>
+      <h3>One photo. The whole room.</h3>
+      <p>Upload one or several class photos. SnapClass detects every face, matches it to enrolled students and shows a clear present/absent list before anything is saved.</p>
+      <div class="mini"><span class="ok">✅ Present</span><span class="no">❌ Absent</span><span class="ok">✅ Present</span><span class="ok">✅ Present</span></div>
+    </article>
+    <article class="card reveal"><span class="tag tag--m">Voice</span><h3>Say your name</h3><p>Voice enrolment and speaker matching for when cameras are not an option.</p></article>
+    <article class="card reveal"><span class="tag">Records</span><h3>History, sorted</h3><p>Every session is logged per subject with present counts and timestamps.</p></article>
+    <article class="card card--wide reveal"><span class="tag tag--m">Join by code</span><h3>Students enrol themselves</h3><p>Teachers share a subject code or QR link. Students sign in with FaceID and join in one step, with no manual roster entry.</p></article>
+  </div>
+</section>
+
+<section class="demo" id="demo">
+  <div class="wrap">
+    <p class="eyebrow eyebrow--l">The product</p>
+    <h2 class="light">See it running.</h2>
+    <div class="tabs" role="tablist">
+      <button class="on" data-src="teacher-dashboard.png">Teacher dashboard</button>
+      <button data-src="voice.png">Voice attendance</button>
+      <button data-src="records.png">Records</button>
+      <button data-src="student-faceid.png">Student FaceID</button>
+      <button data-src="student-subjects.png">Student subjects</button>
+    </div>
+    <div class="browser">
+      <div class="browser__bar"><i></i><i></i><i></i><span>snapclass-sc.streamlit.app</span></div>
+      <img id="shot" src="{{ url_for('static', filename='img/teacher-dashboard.png') }}" alt="SnapClass screenshot">
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" id="how">
+  <p class="eyebrow">How it works</p>
+  <h2>Class to record in three steps.</h2>
+  <div class="steps">
+    <div class="step reveal"><b>01</b><h3>Snap</h3><p>Pick a subject and add photos of the room from a phone or webcam.</p></div>
+    <div class="step reveal"><b>02</b><h3>Match</h3><p>Faces are turned into embeddings and compared against enrolled students.</p></div>
+    <div class="step reveal"><b>03</b><h3>Save</h3><p>Review the present/absent list, confirm, and the record is stored.</p></div>
+  </div>
+</section>
+
+<section class="sec wrap" id="tech">
+  <p class="eyebrow">Under the hood</p>
+  <h2>Built end to end, not stitched together.</h2>
+  <div class="tech">
+    <article class="reveal"><code>01</code><h3>Recognition pipeline</h3><p>Face embeddings from dlib, with a scikit-learn classifier retrained whenever a new student registers.</p></article>
+    <article class="reveal"><code>02</code><h3>Voice pipeline</h3><p>Speaker embeddings with Resemblyzer and librosa, so a student can be identified by voice as well as by face.</p></article>
+    <article class="reveal"><code>03</code><h3>Data and auth</h3><p>Supabase for storage, bcrypt-hashed teacher passwords, and role-based student and teacher dashboards.</p></article>
+  </div>
+</section>
+
+<section class="cta wrap">
+  <div class="cta__box reveal">
+    <h2>Stop calling names.<br>Start snapping.</h2>
+    <p>Jump straight into the app.</p>
+    <div class="actions actions--c">
+      <a href="{{ app_url }}?portal=student" class="btn btn--lg btn--light">I'm a student</a>
+      <a href="{{ app_url }}?portal=teacher" class="btn btn--lg btn--m">I'm a teacher</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <span class="brand">snap<span>class</span></span>
+    <p>Designed and built by <b>{{ author }}</b></p>
+    <p class="links"><a href="{{ github }}" target="_blank" rel="noopener">GitHub</a><a href="{{ linkedin }}" target="_blank" rel="noopener">LinkedIn</a></p>
+  </div>
+</footer>
+<script>window.IMG="{{ url_for('static', filename='img/') }}";</script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
